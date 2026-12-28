@@ -1,8 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "buildCommand": "npm run build",
   "rewrites": [
-    { "source": "/((?!api/|uploads/).*)", "destination": "/index.html" }
-  ]
+    {
+      "source": "/((?!api/|uploads/|assets/).*)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "type": "service",
+        "service": "encuentra-parking"
+      }
+    }
+  ],
+  "services": {
+    "encuentra-parking": {
+      "root": ".",
+      "framework": "express",
+      "entrypoint": "server.ts",
+      "buildCommand": "npm install && npm run build"
+    }
+  }
 }
