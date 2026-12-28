@@ -1,10 +1,15 @@
 import { mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 
-const defaultPath = resolve(process.cwd(), "data", "encuentra-parking.sqlite");
+function defaultDatabasePath() {
+  if (process.env.DATABASE_PATH) return process.env.DATABASE_PATH;
+  if (process.env.VERCEL) return "/tmp/encuentra-parking.sqlite";
+  return resolve(dirname(fileURLToPath(import.meta.url)), "../data/encuentra-parking.sqlite");
+}
 
-export function openDatabase(databasePath = process.env.DATABASE_PATH ?? defaultPath) {
+export function openDatabase(databasePath = defaultDatabasePath()) {
   const absolute = resolve(databasePath);
   mkdirSync(dirname(absolute), { recursive: true });
   const db = new DatabaseSync(absolute);

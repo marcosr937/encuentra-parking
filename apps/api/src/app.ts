@@ -23,7 +23,11 @@ const DEMO_DESTINATIONS = [
   { id: "ayuntamiento", name: "Ayuntamiento de Cartagena", hint: "Centro", lat: 37.6004, lng: -0.9819 },
 ];
 
-const uploadDir = resolve(process.cwd(), process.env.UPLOAD_DIR ?? "uploads");
+const uploadDir = process.env.UPLOAD_DIR
+  ? resolve(process.env.UPLOAD_DIR)
+  : process.env.VERCEL
+    ? "/tmp/uploads"
+    : resolve(dirname(fileURLToPath(import.meta.url)), "../uploads");
 mkdirSync(uploadDir, { recursive: true });
 
 const upload = multer({
@@ -478,10 +482,16 @@ export function createApp(db: AppDatabase) {
     });
   });
 
-  const webDist = process.env.WEB_DIST
-    ? resolve(process.env.WEB_DIST)
-    : resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
-  if (existsSync(join(webDist, "index.html"))) {
+  const apiDir = dirname(fileURLToPath(import.meta.url));
+  const webDist = [
+    process.env.WEB_DIST,
+    resolve(apiDir, "../../../public"),
+    resolve(apiDir, "../../web/dist"),
+  ]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => resolve(value))
+    .find((value) => existsSync(join(value, "index.html")));
+  if (webDist) {
     app.use(express.static(webDist));
     app.use((req, res, next) => {
       if (req.method !== "GET" && req.method !== "HEAD") {

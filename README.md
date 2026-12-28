@@ -97,7 +97,7 @@ npm start
 
 En producción la API sirve también la interfaz. El puerto lo marca `PORT`.
 
-Para publicarla, crea un Web Service en Render desde este repositorio. El archivo `render.yaml` deja listos el plan gratuito, el comando de construcción y el de arranque.
+En Vercel, el frontend se sirve desde `public/` y la API corre como una función Express. La base SQLite de demostración se crea en almacenamiento temporal.
 
 ## Fuera de alcance
 

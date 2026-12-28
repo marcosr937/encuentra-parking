@@ -1,6 +1,8 @@
 node_modules/
 dist/
 build/
+public/
+.vercel
 .env
 .env.local
 *.sqlite
